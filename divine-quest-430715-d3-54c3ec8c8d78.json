@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "divine-quest-430715-d3",
+  "private_key_id": "54c3ec8c8d7810a0d89acb6976aea64f62ed3f39",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCE7+Qgb3uxvMUL\nMmMUu4rHShFWLTyNoKea2ciFMKag0C4/4iAmnWAf4g9LzsYvYWyYC9PwrixThXal\nBbDNT6NTYWwbDpXX2+Czr7hOpgvgmHS7CRks3YzcZyXaQSGBRJf0ggBMzqMxhZWn\nvbwgF1VK1q+78CDIgnjqjFbqapOPaZdE+nYhBLHfbCgidjyBgPJrZ+u65RIXEdZo\nUtifFHO7YntmIJRTOgBATPByV2RO7DD4asLxYHcCV+juHQ1Uaa1ads8KztuKpaGR\nmRU+PU2RdXLjvM5Q9McfZDIgEh6FD6iN25rsNiA1vL3SQ9pXqKSaS76JiPEiE/KL\nSwbkWXd3AgMBAAECggEABcDuQjshAunVK21kXW7ajFKX2n99ufGEn46if6VB6P7p\nqYkrdBBmqyqZF+JcsItKbHBCnY2kTH8fyferlc9HFeJHEAq7EIsrOAu4cer8450l\nnDzCEq+KG7X5LO+ZuCMUYphH1Aszg/6wogBzxn3MCr+s/njfql3/RsOJNX8kYNYU\npmOrQ2gKNIcxTYgm39jV5zLFS2jysyf9FaUtf77jPTyZVjGmOJYRqfmU22UJ+FG3\ncpMwuH4HPFMqwjBZO8olmjDUBJydrEyWs2eMh8ZKG+rD3dbZsM3wl9oX1R5EogUO\nXCl44Xgo802GbD0MvyUQ0j4isbLbiIz4fUXg/Ppk9QKBgQC3egAo0lBvmE2gzFTV\neXbw8fboWbkL48AYNdNQu/B9mCGKaDlvzYuZ50MuBxewxsp7uka3E+kVXUbnEDvF\nFssF3o/DQcZNkQPbWR5h2xObe1dE75NfyTXShjMmAlLBOYzGtM+6vNpWDtZ37Vxo\nDXH0oRSl0HUFv1Zw+QW5aeUGxQKBgQC5e8xCeGsZek0ou2W7U7JNpOHUNOGlh/Vw\nQKTh1JMy0i1CghQM/YKDxBmdJaD1yiJcXP6cNPF4zsWMjVIDl25sm/LCjRgNX6Nm\nGlAEcxvOrXtiYXuO9j9wQzWtvRQWpZDWRqCnA/0fWm+Gq94ENb5LUIm6YR9cTKDN\nZ//gD4RJCwKBgC7o7mmBfDdMBWz7USVTbOmls68sYXd8v3xxJpoZsx8pakns4+KF\n9w9eZXq7LX9xFAwWUEY2vP1NX/dr2xxE+5uAj9koU/84+Hd4jaAPVzAFlQZ3CoMO\n+sfcr+8j4OyuPiP/zqy75EbkfEklUt73sQ8OsCzE42aYyQ0RXjlNrdTRAoGAQbb1\nqDsnnrAw9BRot5SwoEehZuCRbWcc8vdEM2pv+Fp0hJK3bd7HRc3NUVrKiyphQB4G\nautq/eUsIl7TRsh46+vYd0sr0Vkn9/2sidcKbBAUncdx0jW2RhzZwMMzgc6I4RHG\ny0VjgZ810h3EG/O6hs5y7WCJjtbrRbrp8cUtlf8CgYAQqTOFaVgrGQVR+coaHXxs\n/VtghZ3Wp7IEtgYnU+IPMZm3swni8G4BMb4vICg/PxELEqJd4g1shU+GdDrXjKTV\nEAkve1C1/P/vnepYWUi/VX+WFOmiKPSj1Dio5ik8uaYIESZw8afu+of/P+aNZifW\nA/zLO9il2C3zzxxrhquuww==\n-----END PRIVATE KEY-----\n",
+  "client_email": "json-server-account@divine-quest-430715-d3.iam.gserviceaccount.com",
+  "client_id": "108981524201417642057",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/json-server-account%40divine-quest-430715-d3.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

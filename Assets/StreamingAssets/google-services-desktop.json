@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "365781720113",
+    "firebase_url": "https://funky-runaway-default-rtdb.firebaseio.com",
+    "project_id": "funky-runaway",
+    "storage_bucket": "funky-runaway.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:365781720113:android:1d995147b923472e744910",
+        "android_client_info": {
+          "package_name": "com.energyapp.FunkyRunaway"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA2n3K_uPWQHhHce6UOCzZFHX8h01Y2T0w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

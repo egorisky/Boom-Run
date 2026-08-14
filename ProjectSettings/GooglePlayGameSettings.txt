@@ -1,0 +1,11 @@
+lastUpgrade=20000
+proj.pluginVersion=2.0.0
+proj.AppId=668663354663
+proj.classDir=Assets
+proj.ConstantsClassName=GPGSIds
+and.ResourceData=%3c%3fxml+version%3d%221.0%22+encoding%3d%22utf-8%22%3f%3e%0d%0a%3c%21--Google+Play+game+services+IDs.+Save+this+file+as+res%2fvalues%2fgames-ids.xml+in+your+project.--%3e%0d%0a%3cresources%3e%0d%0a++%3c%21--app_id--%3e%0d%0a++%3cstring+name%3d%22app_id%22+translatable%3d%22false%22%3e668663354663%3c%2fstring%3e%0d%0a++%3c%21--package_name--%3e%0d%0a++%3cstring+name%3d%22package_name%22+translatable%3d%22false%22%3ecom.energyapp.adiTest%3c%2fstring%3e%0d%0a++%3c%21--achievement+Funky+Runaway+-+achievement--%3e%0d%0a++%3cstring+name%3d%22achievement_funky_runaway__achievement%22+translatable%3d%22false%22%3eCgkIp6rE-7oTEAIQAg%3c%2fstring%3e%0d%0a++%3c%21--leaderboard+Funky+Runaway+-+leaderboard--%3e%0d%0a++%3cstring+name%3d%22leaderboard_funky_runaway__leaderboard%22+translatable%3d%22false%22%3eCgkIp6rE-7oTEAIQAQ%3c%2fstring%3e%0d%0a%3c%2fresources%3e
+and.ClientId=668663354663-g3hlsir01u8r1gal8chu32rveqjql1b9.apps.googleusercontent.com
+android.SetupDone=true
+App.NearbdServiceId=com.energyapp.FunkyRunaway
+android.NearbySetupDone=true
+and.BundleId=com.energyapp.adiTest

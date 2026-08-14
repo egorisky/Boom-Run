@@ -1,0 +1,24 @@
+fileFormatVersion: 2
+guid: eac580273f1a9af498706bdb2c0d6718
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Fredoka Expanded
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: f8591b8d9c9d89d49ae491cb983dc4b4, type: 3}
+  - {fileID: 12800000, guid: 51fa71e70a2b3f44ba84cc93df58ae8a, type: 3}
+  - {fileID: 12800000, guid: e992e27d4fc4bdd46ae564a9121886d3, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

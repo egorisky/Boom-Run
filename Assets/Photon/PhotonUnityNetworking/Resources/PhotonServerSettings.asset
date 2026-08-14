@@ -1,0 +1,168 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f3758f8f58fdef43803eb9be1df0608, type: 3}
+  m_Name: PhotonServerSettings
+  m_EditorClassIdentifier: 
+  AppSettings:
+    AppIdRealtime: 96654b76-72e6-47e3-b9ee-848117cf9c8f
+    AppIdFusion: 
+    AppIdChat: cb5f1c34-381f-4870-9d4c-2ac3b7a566ef
+    AppIdVoice: 
+    AppVersion: 
+    UseNameServer: 1
+    FixedRegion: us
+    Server: 
+    Port: 0
+    ProxyServer: 
+    Protocol: 0
+    EnableProtocolFallback: 1
+    AuthMode: 0
+    EnableLobbyStatistics: 0
+    NetworkLogging: 1
+  DevRegion: 
+  PunLogging: 0
+  EnableSupportLogger: 0
+  RunInBackground: 1
+  StartInOfflineMode: 0
+  RpcList:
+  - ClickRpc
+  - DestroyRpc
+  - DestroySpaceship
+  - Fire
+  - RespawnSpaceship
+  - TimerDown
+  - ReduceTime
+  - MainButtom
+  - BombActivity
+  - UpdateKingHealth
+  - BombEXP
+  - BombExplosion
+  - BombDestroy
+  - SceneSwitch
+  - SceneSwitchTestForAllPlayers
+  - Kill
+  - onReady
+  - OnlineName
+  - ActivateVFX
+  - findTheCrown
+  - crownActivate
+  - crownDisable
+  - FindAllReadyPlayers
+  - TimerToGameStart
+  - SetStartingPosition
+  - PlayerJoined
+  - MovePlayer
+  - PlayerActiveSet
+  - countOfPepoleWhoFinished
+  - myRacePlace
+  - finishPlayersCalculate
+  - BombSpawn
+  - UpdateReadyStatus
+  - BananaSpawn
+  - TrailRendererActive
+  - JumpAnimation
+  - SyncReadyStatus
+  - RestartTimer
+  - SetPlayerName
+  - readyPlayersCountAddition
+  - readyPlayersCountReduction
+  - StartGameTimer
+  - SetStartTime
+  - PlayerReady
+  - StartTimer
+  - SyncStartTime
+  - FinishPlayersCalculate
+  - IncrementFinishPlayerCount
+  - UpdateActivatedSkin
+  - UpdateSelectedSkinID
+  - RPC_ApplySkin
+  - LoadSampleScene
+  - ActivateBluePoofVFX
+  - SyncSound
+  - PlaySoundRPC
+  - MainButtomSystem
+  - RocketSpawn
+  - StartTheGame
+  - FrontTwistAnimation
+  - RPCUpdateSelectedSkin
+  - RequestSelectedSkin
+  - ShowSelectedSkin
+  - ShowSkin
+  - ShowSkinRPC
+  - SyncIsSceneLoaded
+  - RPC_LoadSampleScene
+  - RPC_DecrementVote
+  - RPC_IncrementVote
+  - RPC_EndVoting
+  - RPC_SyncVote
+  - RPC_ResetVote
+  - DecrementOptionA
+  - DecrementOptionB
+  - votingCountTextUpdate
+  - NotifyInvitationDeclined
+  - RPC_SyncToggleState
+  - RPC_UpdateVote
+  - EndVoting
+  - ReceiveVote
+  - StartVoting
+  - RemoveVote
+  - UpdatePositionOccupied
+  - GetAvailablePosition
+  - UpdateSpawnedPlayers
+  - UpdatePlayersList
+  - UpdatePlayerList
+  - SyncPlayerList
+  - RequestPlayersList
+  - boolChange
+  - RemovePlayerId
+  - UpdatePlayerPosition
+  - RemovePlayerFromList
+  - SetPlayerID
+  - FindPlayerByName
+  - InitialPosition
+  - PlayerSpawn
+  - UpdatePlayerSpawn
+  - RPC_AddPlayer
+  - AddPlayerToList
+  - LightningSpawn
+  - UpdatePlayerData
+  - GetPlayerName
+  - GetPlayerInfo
+  - UpdatePlayFabID
+  - GetMasterPlayerAccountID
+  - ShowSkinForEvryone
+  - SetDontDestroyOnLoadForAllPlayers
+  - DeleteAllPlayers
+  - DestroySimplePlayer
+  - DestroyPlayer
+  - CrownActivateRPC
+  - CrownDisableRPC
+  - SetSkinForAll
+  - LoadMap
+  - WaitForPlayersRPC
+  - GetPlayerLevel
+  - ShareMasterPlayerID
+  - ActivateCrown
+  - DeactivateCrown
+  - RPC_ActivateCrown
+  - RPC_DeactivateCrown
+  - CrownActivate
+  - CrownDeActivate
+  - SetNPCName
+  - SetSkinParent
+  - ActivateShieldForEveryone
+  - SyncReadyState
+  - ApplyVote
+  - SyncVotes
+  DisableAutoOpenWizard: 1
+  ShowSettings: 1
+  DevRegionSetOnce: 1

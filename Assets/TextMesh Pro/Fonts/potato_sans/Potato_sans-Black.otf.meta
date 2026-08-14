@@ -1,0 +1,22 @@
+fileFormatVersion: 2
+guid: 2e48b61631cb3324a8758bb2686fa615
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Potato sans
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 118eed5275b40324b8a57f4fa532758b, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,26 @@
+fileFormatVersion: 2
+guid: 1d0a8fada0138d6469190bb5d51bd165
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Fredoka
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 003d7bc0e8274894cb6873d56c04ecd3, type: 3}
+  - {fileID: 12800000, guid: 8751f9649686864469fd07475da6c155, type: 3}
+  - {fileID: 12800000, guid: 311611550f4762441b5deef7e2ca345b, type: 3}
+  - {fileID: 12800000, guid: 9a4341a008c4c634ab77dccc129b13b6, type: 3}
+  - {fileID: 12800000, guid: cbb722ad23d13e34abce989fdc6fd391, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
