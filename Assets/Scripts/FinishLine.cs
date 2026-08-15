@@ -500,6 +500,30 @@ private void OnTriggerEnter(Collider other)
 
 
 
+    /// <summary>
+    /// כותב ל-PlayerPrefs את המקום הנוכחי של השחקן המקומי, בין אם חצה את
+    /// קו הסיום ובין אם המרוץ נגמר תחתיו. חדר המנצחים קורא מכאן.
+    /// </summary>
+    private void SaveLocalPlayerPlace()
+    {
+        if (players == null) return;
+
+        foreach (GameObject racer in players)
+        {
+            if (racer == null) continue;
+
+            PhotonView racerView = racer.GetComponent<PhotonView>();
+            if (racerView == null || !racerView.IsMine) continue;
+
+            var script = racer.GetComponent<ThirdPersonCharacterCollisionManager>();
+            if (script == null) continue;
+
+            PlayerPrefs.SetInt("playerFinishPlace", script.myPlace);
+            PlayerPrefs.Save();
+            return;
+        }
+    }
+
     private bool isSceneLoaded = false;
 
     private IEnumerator FinishRoom()
@@ -508,6 +532,15 @@ private void OnTriggerEnter(Collider other)
             yield break;
 
         isSceneLoaded = true;
+
+        // המקום של השחקן המקומי נשמר כאן, לפני המעבר.
+        //
+        // קודם playerFinishPlace נכתב רק ב-HandlePlayerFinishRewards, שרץ אך
+        // ורק כשהשחקן באמת חצה את הקו. אבל CheckRaceOver מסיים את המרוץ ברגע
+        // שהפודיום התמלא, ולכן מקום 4 ו-5 לא חוצים לעולם — הם נכנסו לחדר
+        // המנצחים עם ערך תקוע ממרוץ קודם, ו-TryGetValue בחדר לא מצא עבורם
+        // מיקום, אז הם נוצרו ב-Vector3.zero.
+        SaveLocalPlayerPlace();
 
         yield return new WaitForSeconds(2f);
 

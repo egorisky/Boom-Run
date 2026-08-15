@@ -16,7 +16,7 @@ public class PlayerInfo
 public class NewSpawnPlayers : MonoBehaviourPunCallbacks
 {
     public List<PlayerInfo> playersInRoom = new List<PlayerInfo>();
-    public Queue<int> availablePlayerIds = new Queue<int>();
+    private Queue<int> availablePlayerIds = new Queue<int>();
     public override void OnJoinedRoom()
     {
         base.OnJoinedRoom();

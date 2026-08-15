@@ -41,6 +41,27 @@ public class NPCMovementManager : MonoBehaviourPun
     private float nextRepathTime;
     private float appetiteForPickups;
 
+    [Header("Death")]
+    [Tooltip("שניות שהבוט שוכב מת לפני שהוא חוזר לנקודת ההחייאה.")]
+    [SerializeField] private float respawnFreezeSeconds = 3f;
+
+    [Header("Clumsiness")]
+    [Tooltip("כל כמה שניות נבדק אם הבוט עושה טעות ונופל למים.")]
+    [SerializeField] private float diveCheckInterval = 7f;
+    [Tooltip("הסיכוי, בכל בדיקה, שהבוט יסטה מהמסלול אל המים וימות.")]
+    [Range(0f, 1f)][SerializeField] private float diveChance = 0.15f;
+    [Tooltip("מהירות ההליכה אל המים בזמן סטייה.")]
+    [SerializeField] private float diveSpeed = 6f;
+    [Tooltip("תקרת זמן לסטייה, כדי שבוט לא ייתקע בהליכה לנצח.")]
+    [SerializeField] private float diveTimeout = 4f;
+
+    private bool isDead;
+    private bool isDiving;
+    private Vector3 diveTarget;
+    private float diveEndsAt;
+    private float nextDiveCheck;
+    private GameObject[] respawnObjects;
+
     public void Find3D_Object()
     {
         _ThirdPersonAnimationsController = GetComponentInChildren<ThirdPersonAnimationsController>();
@@ -63,6 +84,12 @@ public class NPCMovementManager : MonoBehaviourPun
 
         ResolveRaceGoal();
         TuneAgent();
+
+        respawnObjects = GameObject.FindGameObjectsWithTag("Respawn");
+
+        // פיזור ראשוני של בדיקת הסטייה, אחרת כל הבוטים בודקים באותו פריים
+        // וכולם נופלים למים יחד.
+        nextDiveCheck = Time.time + diveCheckInterval * Mathf.Repeat(appetiteForPickups + 0.37f, 1f);
 
         wasRacing = false;
         SetAgentStopped(true);
@@ -119,6 +146,16 @@ public class NPCMovementManager : MonoBehaviourPun
         // NPC itself, so this is still null on the first frame.
         if (_ThirdPersonAnimationsController == null) return;
 
+        // בוט מת אינו רץ, אינו מחפש תיבות ואינו סוטה. ההחייאה מטופלת
+        // בקורוטינה של NpcKill.
+        if (isDead) return;
+
+        if (isDiving)
+        {
+            AdvanceDive();
+            return;
+        }
+
         bool racing = WorldManager.startCompetition && !hasFinished;
 
         if (racing != wasRacing)
@@ -126,6 +163,8 @@ public class NPCMovementManager : MonoBehaviourPun
             wasRacing = racing;
             SetAgentStopped(!racing);
         }
+
+        if (racing) MaybeStartDive();
 
         if (!racing)
         {
@@ -309,6 +348,204 @@ public void FindClosestSupriceBox()
 
 
 
+
+    // ---------------------------------------------------------------------
+    // מוות
+    //
+    // עד כאן לבוטים לא הייתה בכלל דרך למות: אין ב-NPCMovementManager שום
+    // OnTriggerEnter, OnCollisionEnter או Kill, ולכן פצצות, ברקים ואזורי
+    // הריגה פשוט לא נגעו בהם. וגם אם היו — ה-NavMeshAgent מצמיד אותם
+    // לרשת הניווט, שנאפית רק על קרקע הליכה, כך שהם לעולם לא נכנסים למים
+    // מעצמם. מכאן שתי התוספות: טיפול נזק אמיתי, וסטייה מכוונת ואקראית
+    // אל המים.
+    // ---------------------------------------------------------------------
+
+    private void OnCollisionEnter(Collision col)
+    {
+        if (isDead) return;
+
+        if (col.gameObject.CompareTag("KillZone")) RequestKill();
+    }
+
+    private void OnTriggerEnter(Collider tr)
+    {
+        if (isDead) return;
+
+        switch (tr.gameObject.tag)
+        {
+            case "KillZone":
+                RequestKill();
+                break;
+
+            case "Bomb":
+                // פצצה של בוט אחר או של שחקן — הבעלים אינו נפגע מהפצצה שלו.
+                BombWorkSystem bomb = tr.GetComponent<BombWorkSystem>();
+                if (bomb != null && bomb.belongsPlayer == gameObject) return;
+                RequestKill();
+                break;
+        }
+    }
+
+    /// <summary>
+    /// ההחלטה על מוות נעשית אצל ה-master ומשודרת, כדי שהבוט לא ימות
+    /// אצל לקוח אחד ויוסיף לרוץ אצל אחר.
+    /// </summary>
+    private void RequestKill()
+    {
+        if (!PhotonNetwork.IsMasterClient) return;
+        if (photonView == null) return;
+
+        photonView.RPC(nameof(NpcKill), RpcTarget.All);
+    }
+
+    [PunRPC]
+    public void NpcKill()
+    {
+        if (isDead) return;
+
+        isDead = true;
+        isDiving = false;
+
+        SetAgentStopped(true);
+
+        if (_ThirdPersonAnimationsController != null)
+            _ThirdPersonAnimationsController.gameObject.SetActive(false);
+
+        StartCoroutine(NpcRespawn());
+    }
+
+    private IEnumerator NpcRespawn()
+    {
+        yield return new WaitForSeconds(respawnFreezeSeconds);
+
+        Transform closest = FindClosestRespawn();
+        if (closest != null)
+        {
+            if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
+                agent.Warp(closest.position);
+            else
+                transform.position = closest.position;
+        }
+
+        if (_ThirdPersonAnimationsController != null)
+            _ThirdPersonAnimationsController.gameObject.SetActive(true);
+
+        isDead = false;
+
+        // חוזרים לרוץ רק אם המרוץ עדיין פעיל.
+        if (WorldManager.startCompetition && !hasFinished) SetAgentStopped(false);
+
+        nextDiveCheck = Time.time + diveCheckInterval;
+    }
+
+    private Transform FindClosestRespawn()
+    {
+        if (respawnObjects == null || respawnObjects.Length == 0)
+            respawnObjects = GameObject.FindGameObjectsWithTag("Respawn");
+
+        Transform closest = null;
+        float minDistance = Mathf.Infinity;
+
+        foreach (GameObject obj in respawnObjects)
+        {
+            if (obj == null) continue;
+
+            float d = Vector3.Distance(transform.position, obj.transform.position);
+            if (d < minDistance)
+            {
+                minDistance = d;
+                closest = obj.transform;
+            }
+        }
+
+        return closest;
+    }
+
+    // ---------------------------------------------------------------------
+    // סטייה אקראית אל המים
+    // ---------------------------------------------------------------------
+
+    private void MaybeStartDive()
+    {
+        if (!PhotonNetwork.IsMasterClient) return;
+        if (Time.time < nextDiveCheck) return;
+
+        nextDiveCheck = Time.time + diveCheckInterval;
+
+        if (Random.value > diveChance) return;
+
+        GameObject water = FindNearestKillZone();
+        if (water == null) return;
+
+        photonView.RPC(nameof(StartDive), RpcTarget.All, water.transform.position);
+    }
+
+    /// <summary>
+    /// הסטייה עצמה רצה אצל כל הלקוחות כדי שכולם יראו את אותה טעות.
+    /// ה-NavMeshAgent מכובה למשך הסטייה — זו כל הנקודה: כל עוד הוא דולק
+    /// הבוט מרותק לרשת הניווט ולא יכול לצאת ממנה אל המים.
+    /// </summary>
+    [PunRPC]
+    public void StartDive(Vector3 waterPosition)
+    {
+        if (isDead || isDiving) return;
+
+        isDiving = true;
+        diveTarget = waterPosition;
+        diveEndsAt = Time.time + diveTimeout;
+
+        if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
+        {
+            agent.ResetPath();
+            agent.isStopped = true;
+        }
+    }
+
+    private void AdvanceDive()
+    {
+        if (_ThirdPersonAnimationsController != null)
+            _ThirdPersonAnimationsController.RunAnimation();
+
+        Vector3 flatTarget = new Vector3(diveTarget.x, transform.position.y, diveTarget.z);
+        Vector3 toWater = flatTarget - transform.position;
+
+        if (toWater.sqrMagnitude > 0.01f)
+        {
+            Vector3 direction = toWater.normalized;
+            transform.rotation = Quaternion.LookRotation(direction);
+            transform.Translate(direction * diveSpeed * Time.deltaTime, Space.World);
+        }
+
+        // אם ה-KillZone לא תפס אותו — למשל כי אין שם קוליידר מוצק — הזמן
+        // הקצוב סוגר את הסטייה ומוודא שהוא באמת מת במים.
+        if (Time.time >= diveEndsAt)
+        {
+            isDiving = false;
+            RequestKill();
+        }
+    }
+
+    private GameObject FindNearestKillZone()
+    {
+        GameObject[] zones = GameObject.FindGameObjectsWithTag("KillZone");
+
+        GameObject closest = null;
+        float minDistance = Mathf.Infinity;
+
+        foreach (GameObject zone in zones)
+        {
+            if (zone == null) continue;
+
+            float d = Vector3.Distance(transform.position, zone.transform.position);
+            if (d < minDistance)
+            {
+                minDistance = d;
+                closest = zone;
+            }
+        }
+
+        return closest;
+    }
 
     [PunRPC]
     public void CrownActivate()

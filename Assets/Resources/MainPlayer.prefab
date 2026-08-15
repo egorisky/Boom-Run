@@ -13963,6 +13963,9 @@ MonoBehaviour:
   decalExplosionPrefab: {fileID: 8020632375119373688, guid: 17c5d7314e3ca7f46aa45ca8a2730e3b, type: 3}
   lastStructureCollide: {fileID: 0}
   shield: {fileID: 478268882}
+  shieldActive: 0
+  respawnFreezeSeconds: 3
+  shieldSeconds: 5
   _CameraFollow: {fileID: 0}
   fallForce: 40
   ringPrefab: {fileID: 275197172582430961, guid: c1c898aba557cd946942c0f42150a5d3, type: 3}

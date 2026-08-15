@@ -163,6 +163,10 @@ MonoBehaviour:
   - SyncReadyState
   - ApplyVote
   - SyncVotes
+  - LightningStrike
+  - RocketLaunch
+  - NpcKill
+  - StartDive
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 1

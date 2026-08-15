@@ -9,7 +9,12 @@ public class SupriceBoxManager : MonoBehaviour
 
     public Sprite supriceButtonIcon;
     public bool bomb, speedBoost, banana, rocket, lightning;
-    public static bool noLimitHealth;
+
+    // היה static. משמעות הדבר הייתה דגל מגן אחד המשותף לכל השחקנים ולכל
+    // התיבות: כל איסוף תיבה חדשה — של כל שחקן, גם מרוחק — אפס אותו, ולכן
+    // המגן נעלם באמצע והשחקן מת מהמים. עכשיו זהו שדה מופע, והמגן הפעיל
+    // נשמר על השחקן עצמו ב-ThirdPersonCharacterCollisionManager.shieldActive.
+    public bool noLimitHealth;
 
     // Player data
     public int playerPosition;  // Player's position in the race
@@ -59,7 +64,7 @@ public class SupriceBoxManager : MonoBehaviour
     
     public void RandomizeSupriceID()
     {
-        int supriceID = GetSupriceID(playerPosition, totalPlayers, triesWithoutRare);
+        int supriceID = GetSupriceID(playerPosition, totalPlayers);
 
         // if (!ThirdPersonCharacterCollisionManager.noPlayers)
         // {
@@ -72,7 +77,10 @@ public class SupriceBoxManager : MonoBehaviour
         //     supriceID = availableIDs[Random.Range(0, availableIDs.Count)];   
         // }
 
-        bomb = speedBoost = noLimitHealth = false;
+        // כל חמשת הדגלים מתאפסים. קודם התאפסו רק שלושה, ו-banana/rocket/
+        // lightning נשארו true לנצח מרגע שנדלקו — ולכן לחיצה אחת על הכפתור
+        // שיגרה כמה אפקטים יחד.
+        bomb = speedBoost = noLimitHealth = banana = rocket = lightning = false;
         supriceButtonIcon = icons[supriceID];
 
         switch (supriceID)
@@ -103,13 +111,17 @@ public class SupriceBoxManager : MonoBehaviour
 
 
     // Function to implement the prize selection algorithm
-    private int GetSupriceID(int playerPosition, int totalPlayers, int triesWithoutRare)
+    //
+    // triesWithoutRare אינו פרמטר יותר. קודם הוא הוצל כפרמטר שהסתיר את השדה,
+    // כך שכל ++ נכתב אל העותק המקומי ונזרק בסוף הקריאה — מערכת ה-pity
+    // מעולם לא התקדמה מעבר ל-0.
+    private int GetSupriceID(int playerPosition, int totalPlayers)
     {
         // Pity System: If the player hasn't received a rare prize after X tries, they'll get one
         if (triesWithoutRare >= 10)
         {
             triesWithoutRare = 0; // Reset the counter
-            return 5; // Rare prize (like lightning)
+            return RareSupriceID();
         }
 
         // Adjusting chances based on player position in the race
@@ -125,7 +137,7 @@ public class SupriceBoxManager : MonoBehaviour
         if (roll <= rareChance + adjustedChance)
         {
             triesWithoutRare = 0; // Reset pity counter
-            return 5; // Rare prize (like lightning)
+            return RareSupriceID();
         }
         // Then check for speedBoost
         else if (roll <= rareChance + adjustedChance + speedBoostChance)
@@ -146,6 +158,19 @@ public class SupriceBoxManager : MonoBehaviour
         }
     }
 
+
+    /// <summary>
+    /// הפרס הנדיר: טיל או ברק.
+    ///
+    /// קודם כל ענפי ה"נדיר" החזירו 5 קבוע, ושני ענפי ה"נפוץ" הגרילו
+    /// Random.Range(0,4) ו-Random.Range(0,3) — כלומר 0..3. המזהה 4, הטיל,
+    /// לא היה יכול לצאת מהפונקציה הזאת באף מסלול. זו הסיבה שהטיל "לא היה
+    /// באפשרויות".
+    /// </summary>
+    private int RareSupriceID()
+    {
+        return Random.Range(0, 2) == 0 ? 4 : 5;
+    }
 
     // Calculating adjusted probability based on player position
     private int GetAdjustedChance(int playerPosition, int totalPlayers)

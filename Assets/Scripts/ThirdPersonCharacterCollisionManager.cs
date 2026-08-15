@@ -38,6 +38,24 @@ public class ThirdPersonCharacterCollisionManager : MonoBehaviourPun
     public GameObject decalExplosionPrefab;
     public static bool noPlayers;
     public GameObject lastStructureCollide, shield;
+
+    /// <summary>
+    /// המגן של השחקן הזה בלבד.
+    ///
+    /// קודם המגן נשען על SupriceBoxManager.noLimitHealth שהיה static: דגל
+    /// אחד לכל השחקנים ולכל התיבות. RandomizeSupriceID מאפס אותו בכל איסוף
+    /// תיבה, כך שדי היה בכך ששחקן כלשהו — גם מרוחק, כי ענף התיבה ב-
+    /// OnTriggerEnter רץ לפני בדיקת IsMine — ייגע בתיבה כדי לכבות את המגן
+    /// שלך באמצע. הנגיעה הבאה במים הרגה. השדה הזה נכתב רק דרך ה-RPC של
+    /// הפעלת המגן ומתאפס רק בסוף הטיימר שלו.
+    /// </summary>
+    public bool shieldActive;
+
+    [Tooltip("שניות שהשחקן מרותק אחרי מוות, לפני שהוא ממשיך לרוץ.")]
+    [SerializeField] private float respawnFreezeSeconds = 3f;
+
+    [Tooltip("כמה זמן המגן מחזיק, בשניות.")]
+    [SerializeField] private float shieldSeconds = 5f;
     public CameraFollow _CameraFollow;
     [SerializeField] private float fallForce;
     public GameObject ringPrefab;
@@ -70,9 +88,16 @@ public class ThirdPersonCharacterCollisionManager : MonoBehaviourPun
 
 
     
+    /// <summary>
+    /// נפתר אצל *כל* הלקוחות, לא רק אצל הבעלים.
+    ///
+    /// Kill הוא PunRPC ורץ אצל כולם, והשורה הראשונה בו מסתירה את player_3D.
+    /// כל עוד השדה התמלא רק כש-view.IsMine, מותו של שחקן מרוחק זרק
+    /// NullReference אצל כל שאר הלקוחות — ולכן גם דם, גם הסתרת הדמות וגם
+    /// כל המשך ה-RPC פשוט לא קרו עבורו.
+    /// </summary>
     public void Find3D_Object()
     {
-        if (!view.IsMine) return;
         player_3D = GetComponentInChildren<ThirdPersonAnimationsController>()?.gameObject;
     }
 
@@ -163,15 +188,17 @@ public class ThirdPersonCharacterCollisionManager : MonoBehaviourPun
 
     public void OnTriggerEnter(Collider tr)
     {
+        // ענף התיבה נמצא עכשיו *אחרי* בדיקת הבעלות. קודם הוא רץ לפניה, ולכן
+        // מעבר של שחקן מרוחק בתיבה הריץ RandomizeSupriceID גם על הלקוח שלך
+        // ודרס את מצב הפריט והמגן שלך.
+        if (!view.IsMine || GetComponent<ThirdPersonCharacterMove>().playerFinished) return;
+
         // Handle surprise box interaction
         if (tr.TryGetComponent(out SupriceBoxManager supriceBox))
         {
             HandleSurpriseBoxInteraction(supriceBox, tr);
             return; // Exit early to avoid unnecessary checks
         }
-
-        // Check if the player is controlled by the local user and hasn't finished the game
-        if (!view.IsMine || GetComponent<ThirdPersonCharacterMove>().playerFinished) return;
 
         HandleTriggerEvents(tr);
     }
@@ -250,8 +277,10 @@ public class ThirdPersonCharacterCollisionManager : MonoBehaviourPun
         BombWorkSystem bomb = tr.GetComponent<BombWorkSystem>();
         if (bomb.belongsPlayer == gameObject) return;
 
+        // Others ולא All: המתודה כבר נקראה מקומית בשורה שמעליה, ו-All היה
+        // מפוצץ פעמיים אצל הלקוח הזה.
         BombExplosion();
-        view.RPC("BombExplosion", RpcTarget.All);
+        view.RPC("BombExplosion", RpcTarget.Others);
 
         Kill();
         view.RPC("Kill", RpcTarget.Others);
@@ -359,15 +388,20 @@ public class ThirdPersonCharacterCollisionManager : MonoBehaviourPun
     public void MainButtom()
     {
         if (!view.IsMine) return;
-        // MainButtomSystem();
-        view.RPC("MainButtomSystem", RpcTarget.All);
+
+        // רץ מקומית בלבד. קודם זה היה RPC אל RpcTarget.All, כלומר
+        // MainButtomSystem רץ אצל כל לקוח, וכל לקוח שלח בתורו RPC נוסף אל
+        // All — פצצה אחת הפכה ל-N+N² פצצות. חמור מזה: אצל לקוח מרוחק
+        // InvetoryList ריק, ולכן Count-1 היה 1- והשורה הבאה זרקה
+        // ArgumentOutOfRange בכל לחיצה. השידור נעשה עכשיו פר-אפקט בלבד.
+        MainButtomSystem();
     }
 
     [PunRPC]
     public void MainButtomSystem()
     {
-        if (InvetoryList == null) return;
-        
+        if (InvetoryList == null || InvetoryList.Count == 0) return;
+
         var itemCount = InvetoryList.Count - 1;
         inventoryListCount_Text.text = itemCount.ToString();
 
@@ -380,7 +414,7 @@ public class ThirdPersonCharacterCollisionManager : MonoBehaviourPun
         if (_SupriceBoxManager.bomb)
         {
             BombSpawn();
-            view.RPC("BombSpawn", RpcTarget.All);
+            view.RPC("BombSpawn", RpcTarget.Others);
         }
         if (_SupriceBoxManager.speedBoost)
         {
@@ -389,7 +423,7 @@ public class ThirdPersonCharacterCollisionManager : MonoBehaviourPun
         if (_SupriceBoxManager.banana)
         {
             BananaSpawn();
-            view.RPC("BananaSpawn", RpcTarget.All);
+            view.RPC("BananaSpawn", RpcTarget.Others);
         }
         if (_SupriceBoxManager.rocket)
         {
@@ -397,10 +431,11 @@ public class ThirdPersonCharacterCollisionManager : MonoBehaviourPun
         }
         if (_SupriceBoxManager.lightning)
         {
-            photonView.RPC("LightningSpawn", RpcTarget.Others);
+            LightningSpawn();
         }
-        
-        if (SupriceBoxManager.noLimitHealth)
+
+        // נבדק הדגל של הפריט שנעשה בו שימוש, לא הדגל ה-static הגלובלי.
+        if (_SupriceBoxManager.noLimitHealth)
         {
             photonView.RPC("ActivateShieldForEveryone", RpcTarget.All);
         }
@@ -463,28 +498,144 @@ public class ThirdPersonCharacterCollisionManager : MonoBehaviourPun
         view.RPC("TrailRendererActive", RpcTarget.All, false);
     }
 
-    [PunRPC]
-    public void RocketSpawn()
+    /// <summary>
+    /// המתחרה הקרוב ביותר שנמצא *לפני* — שחקן אמיתי או בוט, שניהם נושאים
+    /// את התג "Player". מחזיר null אם אני בראש המרוץ.
+    /// </summary>
+    private GameObject FindTargetAhead()
     {
-        rocketObject.GetComponent<Missile>()._target = closestPlayer.GetComponent<Target>();
-        Vector3 playerPosition = new Vector3(closestPlayer.transform.position.x, closestPlayer.transform.position.y + 50f, closestPlayer.transform.position.z - 50f);
-        Instantiate(rocketObject, playerPosition, Quaternion.identity);
+        GameObject[] racers = GameObject.FindGameObjectsWithTag("Player");
+
+        GameObject best = null;
+        float bestDistance = Mathf.Infinity;
+
+        foreach (GameObject racer in racers)
+        {
+            if (racer == null || racer == gameObject) continue;
+            if (!IsPlayerAhead(racer)) continue;
+
+            float d = Vector3.Distance(transform.position, racer.transform.position);
+            if (d < bestDistance)
+            {
+                bestDistance = d;
+                best = racer;
+            }
+        }
+
+        return best;
     }
 
+    /// <summary>
+    /// הריגה של מתחרה כלשהו, בלי אכפת אם הוא שחקן או בוט.
+    /// נקראת רק אצל הבעלים של המטרה.
+    /// </summary>
+    private void KillRacer(GameObject racer)
+    {
+        PhotonView racerView = racer.GetComponent<PhotonView>();
+        if (racerView == null) return;
 
+        if (racer.GetComponent<ThirdPersonCharacterCollisionManager>() != null)
+        {
+            racerView.RPC("Kill", RpcTarget.All);
+            return;
+        }
+
+        if (racer.GetComponent<NPCMovementManager>() != null)
+        {
+            racerView.RPC("NpcKill", RpcTarget.All);
+        }
+    }
+
+    public void RocketSpawn()
+    {
+        GameObject target = FindTargetAhead();
+        if (target == null) return;
+
+        PhotonView targetView = target.GetComponent<PhotonView>();
+        if (targetView == null) return;
+
+        photonView.RPC(nameof(RocketLaunch), RpcTarget.All, targetView.ViewID);
+    }
+
+    /// <summary>
+    /// הטיל נורה אצל כל לקוח בנפרד.
+    ///
+    /// קודם הקוד כתב את ‎_target‎ אל ה*פריפאב* ורק אחר כך עשה Instantiate,
+    /// והשתמש ב-Instantiate מקומי בלי רשת — כלומר אף אחד חוץ מהיורה לא ראה
+    /// את הטיל, וכל שיגור דרס את המטרה של הפריפאב לפעם הבאה.
+    /// </summary>
     [PunRPC]
+    public void RocketLaunch(int targetViewID)
+    {
+        PhotonView targetView = PhotonView.Find(targetViewID);
+        if (targetView == null) return;
+
+        GameObject target = targetView.gameObject;
+
+        Target targetComponent = target.GetComponent<Target>();
+        if (targetComponent == null) return;
+
+        Vector3 launchPosition = new Vector3(
+            target.transform.position.x,
+            target.transform.position.y + 50f,
+            target.transform.position.z - 50f);
+
+        GameObject rocket = Instantiate(rocketObject, launchPosition, Quaternion.identity);
+
+        // הכתיבה היא אל המופע שנוצר, לא אל הפריפאב.
+        Missile missile = rocket.GetComponent<Missile>();
+        if (missile != null) missile._target = targetComponent;
+    }
+
     public void LightningSpawn()
     {
-        foreach (GameObject player in playersWithoutMe)
-        {
-            GameObject spawnedLightning = PhotonNetwork.Instantiate(
-                lightningObject.name, 
-                new Vector3(player.transform.position.x, player.transform.position.y + 6f, player.transform.position.z), 
-                lightningObject.transform.rotation
-            );
+        GameObject target = FindTargetAhead();
+        if (target == null) return;
 
-            spawnedLightning.transform.SetParent(player.transform);
-        }
+        PhotonView targetView = target.GetComponent<PhotonView>();
+        if (targetView == null) return;
+
+        photonView.RPC(nameof(LightningStrike), RpcTarget.All, targetView.ViewID);
+    }
+
+    /// <summary>
+    /// ענן וברק מעל מתחרה אחד — הקרוב ביותר שלפני היורה.
+    ///
+    /// קודם זה נשלח אל RpcTarget.Others בלבד (כך שהיורה עצמו לא הריץ כלום),
+    /// ורץ בלולאה על playersWithoutMe — כלומר ניסה להכות את *כל* השחקנים,
+    /// מרשימה שכל לקוח בנה לעצמו ושהייתה null אם FinishLine לא הספיק למלא
+    /// אותה. זו הייתה ה-NullReference ששתקה את הברק לגמרי.
+    /// </summary>
+    [PunRPC]
+    public void LightningStrike(int targetViewID)
+    {
+        PhotonView targetView = PhotonView.Find(targetViewID);
+        if (targetView == null) return;
+
+        GameObject target = targetView.gameObject;
+
+        GameObject bolt = Instantiate(
+            lightningObject,
+            new Vector3(target.transform.position.x, target.transform.position.y + 6f, target.transform.position.z),
+            lightningObject.transform.rotation);
+
+        bolt.transform.SetParent(target.transform);
+
+        // רק הבעלים של המטרה הורג, אחרת חמישה לקוחות היו מריצים חמש הריגות
+        // במקביל על אותו מתחרה.
+        if (targetView.IsMine) StartCoroutine(LightningKill(target));
+    }
+
+    /// <summary>
+    /// LightningSystem מדליק את killCollider אחרי 1.2 שניות (1 + 0.2).
+    /// ההריגה מתוזמנת לאותו רגע כדי שייראה שהברק הוא שהרג.
+    /// </summary>
+    private IEnumerator LightningKill(GameObject target)
+    {
+        yield return new WaitForSeconds(1.2f);
+
+        if (target == null) yield break;
+        KillRacer(target);
     }
 
     [PunRPC]
@@ -494,10 +645,15 @@ public class ThirdPersonCharacterCollisionManager : MonoBehaviourPun
     }
     public IEnumerator NoLimitHealthActivate()
     {
+        // הדגל נדלק וכבה יחד עם הוויזואל, על השחקן הזה בלבד. שום איסוף תיבה
+        // של אף אחד לא נוגע בו יותר.
+        shieldActive = true;
         shield.SetActive(true);
-        yield return new WaitForSeconds(5f);
+
+        yield return new WaitForSeconds(shieldSeconds);
+
         shield.SetActive(false);
-        SupriceBoxManager.noLimitHealth = false;
+        shieldActive = false;
     }
 
     private void Update()
@@ -589,17 +745,46 @@ public class ThirdPersonCharacterCollisionManager : MonoBehaviourPun
     [PunRPC]
     public void Kill()
     {
-        if (SupriceBoxManager.noLimitHealth) return;
-        player_3D.SetActive(false);
-        GetComponent<ThirdPersonCharacterMove>().playerCamera.GetComponent<CameraFollow>().CameraShake();
-        supriseButton.GetComponent<Button>().enabled = false;
-        ThirdPersonCharacterMove.stop = true;
+        // המגן של השחקן הזה, לא הדגל הגלובלי. זה מה שמונע את המוות במים
+        // בזמן שהמגן דולק.
+        if (shieldActive) return;
+
+        // --- החלק המשותף: נראה אצל כל הלקוחות ---
+        if (player_3D != null) player_3D.SetActive(false);
+
         Vector3 belongsPlayer_Position = new Vector3(transform.position.x, transform.position.y+1, transform.position.z+1);
         PoolManager.Instance.Spawn(Blood, belongsPlayer_Position, Quaternion.identity, bloodLifetime);
-        GetComponent<ThirdPersonCharacterMove>().currentSpeed = 0;
-        CameraFollow.target = null;
 
         if (!view.IsMine) return;
+
+        // --- מכאן והלאה: רק אצל הבעלים ---
+        //
+        // כל מה שלמטה נגע במצב גלובלי או במצלמה. כשזה רץ בענף המשותף,
+        // מוות של שחקן מרוחק כיבה את CameraFollow.target ואת ה-Button של
+        // השחקן המקומי, ושלח CameraShake למצלמה שלא קיימת אצלו.
+        ThirdPersonCharacterMove characterMove = GetComponent<ThirdPersonCharacterMove>();
+
+        if (characterMove != null && characterMove.playerCamera != null)
+        {
+            CameraFollow follow = characterMove.playerCamera.GetComponent<CameraFollow>();
+            if (follow != null) follow.CameraShake();
+        }
+
+        if (supriseButton != null) supriseButton.GetComponent<Button>().enabled = false;
+
+        ThirdPersonCharacterMove.stop = true;
+        if (characterMove != null) characterMove.currentSpeed = 0;
+        CameraFollow.target = null;
+
+        // ההקפאה מתחילה כאן, לא בעוד שנייה.
+        //
+        // קודם backToLife ירד רק בתוך KillTimer אחרי WaitForSeconds(1) —
+        // ומכיוון ש-ThirdPersonCharacterMove.Update חוסם תנועה על
+        // ‎!backToLife‎, בשנייה הראשונה שאחרי המוות השחקן היה בלתי נראה אבל
+        // המשיך לרוץ. השורה יושבת אחרי בדיקת IsMine בכוונה: backToLife הוא
+        // static, ולהוריד אותו בענף המשותף היה מקפיא את השחקן המקומי בכל
+        // פעם ששחקן מרוחק מת.
+        backToLife = false;
 
         StartCoroutine(KillTimer());
         GameObject closestRespawn = FindClosestRespawn();
@@ -613,16 +798,21 @@ public class ThirdPersonCharacterCollisionManager : MonoBehaviourPun
         }
     }
 
+    /// <summary>
+    /// שנייה של "מת" — הדמות מוסתרת והדם מתנגן — ואז הדמות חוזרת להיראות
+    /// אבל עדיין מוקפאת עד תום respawnFreezeSeconds.
+    /// </summary>
     public IEnumerator KillTimer()
     {
-        yield return new WaitForSeconds(1f);
-        backToLife = false;
+        const float deathVisualSeconds = 1f;
+
+        yield return new WaitForSeconds(deathVisualSeconds);
+
         GetComponent<ThirdPersonCharacterMove>().FindPlayerCameraFollow();
         player_3D.SetActive(true);
         view.RPC("PlayerActiveSet", RpcTarget.Others);
 
-
-        StartCoroutine(backToLifeTimerDown());
+        StartCoroutine(backToLifeTimerDown(Mathf.Max(0f, respawnFreezeSeconds - deathVisualSeconds)));
     }
 
     private GameObject FindClosestRespawn()
@@ -648,9 +838,9 @@ public class ThirdPersonCharacterCollisionManager : MonoBehaviourPun
         player_3D.SetActive(true);
     }
 
-    public IEnumerator backToLifeTimerDown()
+    public IEnumerator backToLifeTimerDown(float freezeSeconds = 1f)
     {
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(freezeSeconds);
         backToLife = true;
         GetComponent<ThirdPersonCharacterMove>().currentSpeed = GetComponent<ThirdPersonCharacterMove>().m_Speed;
         supriseButton.SetActive(true);

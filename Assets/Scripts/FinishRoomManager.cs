@@ -10,38 +10,24 @@ public class FinishRoomManager : MonoBehaviourPunCallbacks
 {
     public GameObject crownObject;
 
+    /// <summary>
+    /// אין כאן יותר התחברות ואין הצטרפות לחדר.
+    ///
+    /// מגיעים לסצנה הזאת דרך PhotonNetwork.LoadLevel("FinishRoom") מתוך
+    /// FinishLine — כלומר כבר מחוברים וכבר נמצאים בחדר של המרוץ. הקוד
+    /// הקודם קרא ל-ConnectUsingSettings ואז ל-JoinOrCreateRoom עם
+    /// MaxPlayers = 3, כלומר ניסה לעזוב חדר תקין לטובת חדר חדש שממילא לא
+    /// היה מקבל את שחקנים 4 ו-5. זו הסיבה המרכזית שהחדר נראה ריק.
+    /// </summary>
     private void Start()
     {
-        // Connect to Photon server
-        PhotonNetwork.ConnectUsingSettings();
+        ShowCrownForWinner();
     }
 
-    public override void OnConnectedToMaster()
+    private void ShowCrownForWinner()
     {
-        // Join or create a room
-        PhotonNetwork.JoinOrCreateRoom("FinishRoom", new RoomOptions { MaxPlayers = 3 }, TypedLobby.Default);
-    }
+        if (crownObject == null) return;
 
-    public override void OnJoinedRoom()
-    {
-        // Check if this player got first place
-        if (PhotonNetwork.IsMasterClient)
-        {
-            int firstPlacePlayerId = DetermineFirstPlacePlayer();
-            if (firstPlacePlayerId == PhotonNetwork.LocalPlayer.ActorNumber)
-            {
-                // Activate the Crown object for the first place player
-                crownObject.SetActive(true);
-            }
-        }
-    }
-
-    private int DetermineFirstPlacePlayer()
-    {
-        // You need to implement your own logic to determine the first place player
-        // This can be based on scores, completion time, or any other game-specific criteria
-
-        // Here's a simple example assuming the player finish places are stored in PlayerPrefs
-        return PlayerPrefs.GetInt("playerFinishPlace");
+        crownObject.SetActive(PlayerPrefs.GetInt("playerFinishPlace") == 1);
     }
 }

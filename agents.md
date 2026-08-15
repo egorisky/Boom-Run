@@ -1,6 +1,8 @@
 # FunkyRunaway — Agent Context
 
-Mobile multiplayer racing game (Fall Guys / Subway Surfers style). Unity 6000.5.1f1, URP, Android portrait.
+Mobile multiplayer racing game (Fall Guys / Subway Surfers style). Unity 6000.5.1f1, URP, Android **landscape**.
+(Verified from CanvasScaler reference resolutions across Home and SampleScene — all width > height.
+An earlier version of this file said "portrait". That was wrong.)
 Company `energyapp`, product name `FunkyRunaway`, repo folder `RunRunRun`.
 
 ---

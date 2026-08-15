@@ -5918,6 +5918,11 @@ MonoBehaviour:
   boxLookSideways: 12
   speedVariation: 0.12
   repathInterval: 0.25
+  respawnFreezeSeconds: 3
+  diveCheckInterval: 7
+  diveChance: 0.15
+  diveSpeed: 6
+  diveTimeout: 4
 --- !u!114 &545755696
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -35,7 +35,7 @@ public class ThirdPersonCharacterMove : MonoBehaviourPun
     // The time of the player's last touch input
     private float lastTouchTime;
 
-    public Touch touch;
+    [HideInInspector] public Touch touch;
 
 
     public GameObject cameraWindPrefab;

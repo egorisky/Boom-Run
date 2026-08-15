@@ -25,9 +25,6 @@ public class EntryScene : MonoBehaviour
     [Tooltip("כמה שניות להמתין לאימות לפני נפילה למסלול החלופי (אורח או מסך התחברות).")]
     [SerializeField] private float authTimeoutSeconds = 8f;
 
-    [Tooltip("טעינה מקבילה של סצנת הבית בזמן האימות. מקצר את זמן ההמתנה הנתפס.")]
-    [SerializeField] private bool preloadHomeScene = true;
-
     #endregion
 
     #region Constants
@@ -43,8 +40,6 @@ public class EntryScene : MonoBehaviour
 
     #region State
 
-    private AsyncOperation preloadOperation;
-    private string preloadedSceneName;
     private Coroutine timeoutRoutine;
     private bool flowCompleted;
 
@@ -64,7 +59,6 @@ public class EntryScene : MonoBehaviour
         // הרכיב יושב גם בסצנת ההתחברות, שם הוא מופעל מכפתורים בלבד.
         if (SceneManager.GetActiveScene().name != LoadingSceneName) return;
 
-        BeginPreload();
         timeoutRoutine = StartCoroutine(AuthTimeout(OnAuthenticationTimedOut));
         AuthenticateUser();
     }
@@ -205,53 +199,18 @@ public class EntryScene : MonoBehaviour
     #region Scene loading
 
     /// <summary>
-    /// מתחיל לטעון את סצנת הבית ברקע במקביל לאימות, ומחזיק אותה ב-90% עד שיודעים לאן ללכת.
-    /// מתבצע רק כששם המשתמש כבר קיים, כלומר כשסצנת הבית היא היעד הסביר.
+    /// כאן הייתה טעינה מקבילה של סצנת הבית עם allowSceneActivation = false.
+    /// היא הוסרה: פעולה אסינכרונית שמוחזקת ב-90% חוסמת את צינור טעינת הסצנות
+    /// של Unity, מסך הפתיחה לא מתפוגג, והאפליקציה נתקעת בהפעלה.
+    /// אל תחזיר את זה בלי בדיקה על מכשיר אמיתי.
     /// </summary>
-    private void BeginPreload()
-    {
-        if (!preloadHomeScene || !HasUserName()) return;
-
-        preloadedSceneName = HomeSceneName;
-        preloadOperation = SceneManager.LoadSceneAsync(HomeSceneName);
-        preloadOperation.allowSceneActivation = false;
-    }
-
     private void GoToScene(string sceneName)
     {
         if (flowCompleted) return;
         flowCompleted = true;
         StopTimeout();
 
-        if (preloadOperation == null)
-        {
-            SceneManager.LoadScene(sceneName);
-            return;
-        }
-
-        if (preloadedSceneName == sceneName)
-        {
-            preloadOperation.allowSceneActivation = true;
-            return;
-        }
-
-        // אי-התאמה נדירה: כבר טענו מראש סצנה אחרת. אי אפשר לבטל טעינה אסינכרונית
-        // ב-Unity, ולכן משחררים אותה ורק אז טוענים את היעד האמיתי.
-        StartCoroutine(ActivatePreloadThenLoad(sceneName));
-    }
-
-    private IEnumerator ActivatePreloadThenLoad(string sceneName)
-    {
-        Debug.LogWarning($"Preloaded '{preloadedSceneName}' but need '{sceneName}'. Releasing the preload first.");
-
-        DontDestroyOnLoad(gameObject);
-        preloadOperation.allowSceneActivation = true;
-
-        while (!preloadOperation.isDone) yield return null;
-        preloadOperation = null;
-
         SceneManager.LoadScene(sceneName);
-        Destroy(gameObject);
     }
 
     private static bool HasUserName()

@@ -17,7 +17,20 @@ public class GuestLogin : MonoBehaviour
     private const string EditProfileSceneName = "EditProfile";
     private const string LoginSceneName = "LoginScene";
 
-    public void LoginAsGuest(Action<string> onResolved = null)
+    /// <summary>
+    /// גרסה חסרת פרמטרים עבור הכפתור בסצנת ההתחברות.
+    ///
+    /// חובה שתהיה כאן ובנפרד: UnityEvent מאתר את המתודה בשיקוף לפי שם ולפי
+    /// מספר הארגומנטים (m_Mode: 1 = Void). פרמטר עם ערך ברירת מחדל הוא עדיין
+    /// פרמטר ב-IL, ולכן חתימה אחת עם Action אופציונלי לא נראית לכפתור בכלל —
+    /// הלחיצה פשוט לא עושה כלום, בלי שגיאה.
+    /// </summary>
+    public void LoginAsGuest()
+    {
+        LoginAsGuest(null);
+    }
+
+    public void LoginAsGuest(Action<string> onResolved)
     {
         string savedCustomID = SecureStorage.LoadEncrypted(CustomGuestIDKey);
 
